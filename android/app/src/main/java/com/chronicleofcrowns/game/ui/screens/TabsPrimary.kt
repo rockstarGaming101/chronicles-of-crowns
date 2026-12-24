@@ -1,3 +1,4 @@
+
 package com.chronicleofcrowns.game.ui.screens
 
 import androidx.compose.foundation.BorderStroke
@@ -463,35 +464,20 @@ fun DiplomacyTab(
                     }
 
                     if (selectedRuler != null) {
-                        val playerPow = remember(state.counties, state.armies, player.id) {
-                            SimulationEngine.getRealmMilitaryPower(state, player.id)
-                        }
-                        val targetPow = remember(state.counties, state.armies, selectedRuler.id) {
-                            SimulationEngine.getRealmMilitaryPower(state, selectedRuler.id)
-                        }
-                        val powRatio = remember(playerPow, targetPow) {
-                            playerPow.toDouble() / targetPow.coerceAtLeast(1)
-                        }
-                        val opRes = remember(
-                            selectedRuler.id, player.id, selectedRuler.opinionOverrides, state.alliances,
-                            state.tradeEmbargoes, state.guarantees, state.diplomaticStance, state.diplomaticReputation
-                        ) { SimulationEngine.getOpinion(state, selectedRuler.id, player.id) }
-                        val evals = remember(
-                            selectedRuler.id, player.id, useHook, state.cheatYesman, playerPow, targetPow,
-                            state.diplomaticStance, state.diplomaticReputation, state.infamy, state.embassies,
-                            state.antiPlayerCoalitionIds, state.alliances, state.tradeEmbargoes, state.hooks, opRes.total
-                        ) {
-                            mapOf(
-                                "alliance" to SimulationEngine.evaluateDiplomaticAction(state, "alliance", selectedRuler.id, useHook, playerPow, targetPow),
-                                "defensive_pact" to SimulationEngine.evaluateDiplomaticAction(state, "defensive_pact", selectedRuler.id, useHook, playerPow, targetPow),
-                                "trade_charter" to SimulationEngine.evaluateDiplomaticAction(state, "trade_charter", selectedRuler.id, useHook, playerPow, targetPow),
-                                "marriage" to SimulationEngine.evaluateDiplomaticAction(state, "marriage", selectedRuler.id, useHook, playerPow, targetPow),
-                                "demand_hostage" to SimulationEngine.evaluateDiplomaticAction(state, "demand_hostage", selectedRuler.id, useHook, playerPow, targetPow),
-                                "vassalization" to SimulationEngine.evaluateDiplomaticAction(state, "vassalization", selectedRuler.id, useHook, playerPow, targetPow),
-                                "tribute" to SimulationEngine.evaluateDiplomaticAction(state, "tribute", selectedRuler.id, useHook, playerPow, targetPow),
-                                "purchase_county" to SimulationEngine.evaluateDiplomaticAction(state, "purchase_county", selectedRuler.id, useHook, playerPow, targetPow)
-                            )
-                        }
+                        val playerPow = SimulationEngine.getRealmMilitaryPower(state, player.id)
+                        val targetPow = SimulationEngine.getRealmMilitaryPower(state, selectedRuler.id)
+                        val powRatio = playerPow.toDouble() / targetPow.coerceAtLeast(1)
+                        val opRes = SimulationEngine.getOpinion(state, selectedRuler.id, player.id)
+                        val evals = mapOf(
+                            "alliance" to SimulationEngine.evaluateDiplomaticAction(state, "alliance", selectedRuler.id, useHook, playerPow, targetPow),
+                            "defensive_pact" to SimulationEngine.evaluateDiplomaticAction(state, "defensive_pact", selectedRuler.id, useHook, playerPow, targetPow),
+                            "trade_charter" to SimulationEngine.evaluateDiplomaticAction(state, "trade_charter", selectedRuler.id, useHook, playerPow, targetPow),
+                            "marriage" to SimulationEngine.evaluateDiplomaticAction(state, "marriage", selectedRuler.id, useHook, playerPow, targetPow),
+                            "demand_hostage" to SimulationEngine.evaluateDiplomaticAction(state, "demand_hostage", selectedRuler.id, useHook, playerPow, targetPow),
+                            "vassalization" to SimulationEngine.evaluateDiplomaticAction(state, "vassalization", selectedRuler.id, useHook, playerPow, targetPow),
+                            "tribute" to SimulationEngine.evaluateDiplomaticAction(state, "tribute", selectedRuler.id, useHook, playerPow, targetPow),
+                            "purchase_county" to SimulationEngine.evaluateDiplomaticAction(state, "purchase_county", selectedRuler.id, useHook, playerPow, targetPow)
+                        )
                         val hook = SimulationEngine.hasActiveHookOn(state, player.id, selectedRuler.id)
                         val favHeld = state.diplomaticFavors[selectedRuler.id] ?: 0
                         val allied = SimulationEngine.areAllied(state, player.id, selectedRuler.id)
@@ -502,9 +488,7 @@ fun DiplomacyTab(
                         val hasGuar = state.guarantees.values.any { it.guarantorId == player.id && it.protectedId == selectedRuler.id }
                         val activeTruce = SimulationEngine.getActiveTruce(state, player.id, selectedRuler.id)
                         val isRival = selectedRuler.id in player.rivalIds || player.id in selectedRuler.rivalIds
-                        val borderCounty = remember(state.counties, selectedRuler.id) {
-                            SimulationEngine.getRealmCounties(state, selectedRuler.id).firstOrNull()
-                        }
+                        val borderCounty = SimulationEngine.getRealmCounties(state, selectedRuler.id).firstOrNull()
 
                         item {
                             Surface(shape = CardShape, color = ChronicleColors.BgPanel, border = CardBorder, modifier = Modifier.fillMaxWidth()) {
@@ -803,7 +787,7 @@ fun DiplomacyTab(
                                             verticalAlignment = Alignment.CenterVertically
                                         ) {
                                             Column(modifier = Modifier.weight(1f)) {
-                                                Text("${pact.label} — ${other?.titlePrefix ?: ""} ${other?.firstName ?: otherId}", fontSize = 11.sp, fontWeight = FontWeight.Bold, color = ChronicleColors.TextIvory)
+                                                Text("${pact.pactType.replace('_', ' ').uppercase()} — ${other?.titlePrefix ?: ""} ${other?.firstName ?: otherId}", fontSize = 11.sp, fontWeight = FontWeight.Bold, color = ChronicleColors.TextIvory)
                                                 Text("${pact.pactType.replace('_', ' ').uppercase()} · $expTxt", fontSize = 10.sp, color = ChronicleColors.TextWarmMuted)
                                             }
                                             OutlinedButton(
