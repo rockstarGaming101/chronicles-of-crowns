@@ -1,3 +1,4 @@
+
 plugins {
     id("com.android.application")
     id("org.jetbrains.kotlin.android")
@@ -5,12 +6,16 @@ plugins {
     id("org.jetbrains.kotlin.plugin.serialization")
 }
 
-val resolvedCompileSdk = (findProperty("androidCompileSdk") as String?)?.toIntOrNull() ?: 34
-val requestedBuildTools = (findProperty("androidBuildToolsVersion") as String?)?.takeIf { it.isNotBlank() }
+val resolvedCompileSdk =
+    (findProperty("androidCompileSdk") as String?)?.toIntOrNull() ?: 34
+
+val requestedBuildTools =
+    (findProperty("androidBuildToolsVersion") as String?)?.takeIf { it.isNotBlank() }
 
 android {
     namespace = "com.chronicleofcrowns.game"
     compileSdk = resolvedCompileSdk
+
     if (requestedBuildTools != null) {
         buildToolsVersion = requestedBuildTools
     }
@@ -31,6 +36,7 @@ android {
                 "proguard-rules.pro"
             )
         }
+
         debug {
             isDebuggable = true
         }
@@ -53,11 +59,20 @@ android {
 dependencies {
     implementation("androidx.core:core-ktx:1.13.1")
     implementation("androidx.activity:activity-compose:1.9.2")
-    implementation(platform("androidx.compose.bom:2024.09.03"))
+
+    // Correct Compose BOM
+    implementation(platform("androidx.compose:compose-bom:2024.09.03"))
+
     implementation("androidx.compose.ui:ui")
+    implementation("androidx.compose.ui:ui-graphics")
+    implementation("androidx.compose.ui:ui-tooling-preview")
+
     implementation("androidx.compose.foundation:foundation")
     implementation("androidx.compose.material3:material3")
     implementation("androidx.compose.material:material-icons-extended")
+
     implementation("org.jetbrains.kotlinx:kotlinx-serialization-json:1.7.3")
     implementation("org.jetbrains.kotlinx:kotlinx-coroutines-android:1.8.1")
+
+    debugImplementation("androidx.compose.ui:ui-tooling")
 }
