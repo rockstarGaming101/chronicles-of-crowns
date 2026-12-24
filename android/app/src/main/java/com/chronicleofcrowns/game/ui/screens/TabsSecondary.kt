@@ -866,7 +866,7 @@ fun MilitaryTab(
                                         }
                                     }
                                     GameCatalogs.NAVAL_MISSIONS.find { it.id == playerFleet.mission }?.let { activeM ->
-                                        Text(activeM.effectSummary, fontSize = 10.sp, color = ChronicleColors.Emerald)
+                                        Text(activeM.description, fontSize = 10.sp, color = ChronicleColors.Emerald)
                                     }
                                 }
                             }
